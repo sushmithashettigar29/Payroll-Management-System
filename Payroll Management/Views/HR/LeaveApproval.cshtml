@@ -1,0 +1,64 @@
+﻿@{
+    Layout = "~/Views/Shared/_HRLayout.cshtml";
+    ViewBag.Title = "Leave Approval";
+}
+@model List<Payroll_Management.Models.Leave>
+<div class="page-header">
+    <h3>Leave Requests</h3>
+
+    <div class="header-actions">
+        <select>
+            <option>All Leave Types</option>
+            <option>PL</option>
+            <option>CL</option>
+            <option>RH</option>
+        </select>
+    </div>
+</div>
+
+<div class="table-card">
+    <table class="leave-table">
+        <thead>
+            <tr>
+                <th>Emp ID</th>
+                <th>Leave Type</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Subject</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var leave in Model)
+            {
+                <tr>
+                    <td>@leave.EmployeeId</td>
+                    <td>@leave.LeaveType</td>
+                    <td>@leave.FromDate.ToShortDateString()</td>
+                    <td>@leave.ToDate.ToShortDateString()</td>
+                    <td>@leave.Subject</td>
+                    <td>@leave.Reason</td>
+                    <td>@leave.Status</td>
+                    <td>
+                        <form action="/HR/ApproveLeave" method="post" style="display:inline;">
+                            <input type="hidden" name="id" value="@leave.LeaveId" />
+                            <button type="submit" class="btn-view">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form action="/HR/RejectLeave" method="post" style="display:inline;">
+                            <input type="hidden" name="id" value="@leave.LeaveId" />
+                            <button type="submit" class="btn-edit">
+                                Reject
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

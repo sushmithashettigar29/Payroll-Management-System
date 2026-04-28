@@ -1,0 +1,93 @@
+﻿@{
+    Layout = "~/Views/Shared/_HRLayout.cshtml";
+    ViewBag.Title = "HR Dashboard";
+}
+
+<div class="dashboard-cards">
+
+    <div class="card hr-stat employees">
+        <h3>Total Employees</h3>
+        <div class="stat-number">
+            @ViewBag.TotalEmployees
+        </div>
+        <p>Active Workforce</p>
+
+    </div>
+
+    <div class="card hr-stat leaves">
+        <h3>Pending Leaves</h3>
+        <div class="stat-number">
+            @ViewBag.PendingLeaves
+        </div>
+        <p>Awaiting Approval</p>
+
+    </div>
+
+    <div class="card hr-stat attendance">
+        <h3>Today's Logins</h3>
+        <div class="stat-number">
+            @ViewBag.TodayLogins
+        </div>
+        <p>Attendance Marked</p>
+    </div>
+
+    <div class="card hr-stat payroll">
+        <h3>Payroll Status</h3>
+        <div class="stat-number">
+            @ViewBag.PayrollStatus
+        </div>
+        <p>@ViewBag.MonthYear</p>
+    </div>
+
+</div>
+
+<div class="hr-grid">
+    <div class="card activity-card">
+        <h3>Recent Notifications</h3>
+
+        <ul class="hr-list">
+            @if (ViewBag.HRNotifications != null && ViewBag.HRNotifications.Count > 0)
+            {
+                foreach (var notif in ViewBag.HRNotifications)
+                {
+                    <li>@notif</li>
+                }
+            }
+            else
+            {
+                <li>No notifications available</li>
+            }
+        </ul>
+    </div>
+
+    <div class="card leave-preview">
+        <h3>Pending Leave Requests</h3>
+        <table class="hr-table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Type</th>
+                    <th>Dates</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var leave in ViewBag.PendingLeaveList)
+                {
+                    <tr>
+                        <td>@leave.EmployeeName</td>
+                        <td>@leave.LeaveType</td>
+                        <td>
+                            @leave.FromDate.ToString("dd MMM") -
+                            @leave.ToDate.ToString("dd MMM")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+        <button class="btn-view hr-btn">
+            View All Requests
+        </button>
+    </div>
+</div>

@@ -1,0 +1,507 @@
+﻿/*EMPLOYEE APP LAYOUT*/
+.employee-app {
+    display: flex;
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+/*SIDEBAR*/
+.employee-sidebar {
+    width: 250px;
+    background: var(--white);
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 8px 0 30px rgba(0,0,0,0.04);
+    border-right: 1px solid #eee;
+}
+
+    /* LOGO */
+    .employee-sidebar .logo {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--navy);
+        margin-bottom: 40px;
+        text-align: center;
+        letter-spacing: 0.5px;
+    }
+
+/*MENU LINKS */
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    /* NORMAL LINKS */
+    .menu a {
+        text-decoration: none;
+        padding: 12px 16px;
+        border-radius: 8px;
+        color: var(--navy);
+        font-weight: 600;
+        font-size: 14px;
+        transition: 0.2s ease;
+    }
+
+        /* HOVER */
+        .menu a:hover {
+            background: var(--cream);
+        }
+
+        /* ACTIVE LINK */
+        .menu a.active {
+            color: var(--navy);
+        }
+
+        /* LOGOUT BUTTON */
+        .menu a.logout {
+            margin-top: auto;
+            background: var(--red);
+            color: var(--white);
+            text-align: center;
+        }
+
+            .menu a.logout:hover {
+                background: var(--navy);
+                color: var(--white);
+            }
+
+/*TOPBAR*/
+.topbar {
+    background: var(--white);
+    padding: 18px 30px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar-left h2 {
+    color: var(--navy);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+/* NOTIFICATION */
+.notification {
+    position: relative;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.employee-app .badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: var(--red);
+    color: var(--white);
+    font-size: 10px;
+    padding: 3px 6px;
+    border-radius: 50px;
+}
+
+/* USER INFO */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.avatar {
+    background: var(--yellow);
+    color: var(--navy);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+
+/*MAIN CONTENT AREA */
+.employee-main {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/*EMPLOYEE DASHBOARD*/
+/*TOP CARDS*/
+.employee-app .dashboard-cards {
+    display: flex;
+    gap: 25px;
+    margin-top: 20px;
+}
+
+/* CARD BASE */
+.employee-app .card {
+    background: var(--white);
+    padding: 25px;
+    border-radius: 18px;
+    flex: 1;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+    .employee-app .card:hover {
+        transform: translateY(-6px);
+    }
+
+
+    /* CARD HEADINGS */
+
+    .employee-app .card h3 {
+        color: var(--navy);
+        margin-bottom: 20px;
+    }
+
+
+/*ATTENDANCE CARD*/
+.employee-app .card-value {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.employee-app .present {
+    color: var(--green);
+}
+
+.employee-app .card-sub {
+    color: #666;
+}
+
+
+/*SUMMARY CARD*/
+.employee-app .summary-grid {
+    display: flex;
+    justify-content: space-between;
+}
+
+.employee-app .number {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.employee-app .absent {
+    color: var(--red);
+}
+
+.employee-app .leave {
+    color: var(--orange);
+}
+
+/*LEAVE CARD*/
+.employee-app .leave-grid {
+    display: flex;
+    justify-content: space-between;
+}
+
+.employee-app .leave-number {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--navy);
+}
+
+/*SALARY CARD*/
+.employee-app .salary-label {
+    color: #666;
+}
+
+.employee-app .salary-amount {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--orange);
+    margin: 10px 0;
+}
+
+/*LOWER GRID*/
+.employee-app .employee-grid {
+    display: flex;
+    gap: 25px;
+    margin-top: 35px;
+}
+
+/* NOTIFICATIONS */
+.employee-app .notification-card {
+    flex: 2;
+}
+
+.employee-app .notification-list {
+    list-style: none;
+    padding: 0;
+}
+    .employee-app .notification-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+        color: #555;
+    }
+
+/* QUICK ACTIONS */
+.employee-app .quick-card {
+    flex: 1;
+}
+
+.employee-app .btn-action {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .employee-app .btn-action:hover {
+        background: var(--orange);
+        color: white;
+    }
+
+/*PROFILE PAGE*/
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top:20px;
+}
+
+.profile-card {
+    background: var(--white);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+}
+
+    .profile-card h4 {
+        margin-bottom: 18px;
+        color: var(--orange);
+        font-size: 16px;
+        font-weight: 700;
+        border-bottom: 2px solid var(--cream);
+        padding-bottom: 8px;
+    }
+
+.profile-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+    .profile-row span {
+        color: #666;
+    }
+
+    .profile-row strong {
+        color: var(--navy);
+    }
+
+.doc-link {
+    text-decoration: none;
+    color: var(--green);
+    font-weight: 600;
+}
+
+    .doc-link:hover {
+        color: var(--red);
+    }
+
+/*APPLY LEAVE PAGE*/
+.leave-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.leave-card {
+    width: 500px;
+    background: var(--white);
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+    .leave-card form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+/* FORM GROUP */
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+    .form-group label {
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: var(--navy);
+        font-size: 14px;
+    }
+
+    /* INPUTS */
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s ease;
+    }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(251,108,19,0.15);
+        }
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+    .form-row .form-group {
+        flex: 1;
+    }
+
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+}
+
+/* SUBMIT BUTTON */
+.btn-submit {
+    margin-top: 10px;
+    background: var(--yellow);
+    color: var(--navy);
+    border: none;
+    padding: 12px;
+    border-radius: 30px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+    .btn-submit:hover {
+        background: var(--orange);
+        color: var(--white);
+    }
+
+/*PAYSLIP PAGE*/
+.payslip-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.payslip-card {
+    background: var(--white);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.payslip-info h4 {
+    color: var(--navy);
+    margin-bottom: 6px;
+}
+
+.payslip-info p {
+    font-size: 14px;
+    color: #555;
+}
+
+/* STATUS BADGE */
+.status {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+    .status.generated {
+        background: var(--green);
+        color: var(--white);
+    }
+
+    .status.pending {
+        background: var(--cream);
+        color: var(--navy);
+    }
+
+/* DOWNLOAD BUTTON */
+.btn-download {
+    background: var(--orange);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    color: var(--white);
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+    .btn-download:hover {
+        background: var(--navy);
+    }
+
+    .btn-download.disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+
+.notif-box {
+    position: absolute;
+    right: 20px;
+    top: 60px;
+    width: 280px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 10px;
+    z-index: 1000;
+}
+
+.notif-item {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+    .notif-item p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .notif-item small {
+        color: gray;
+    }

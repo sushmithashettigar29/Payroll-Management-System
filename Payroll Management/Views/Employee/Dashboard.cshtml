@@ -1,0 +1,105 @@
+﻿@{
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+    ViewBag.Title = "Dashboard";
+}
+
+<div class="dashboard-cards">
+    <div class="card attendance-card">
+        <h3>Today's Attendance</h3>
+        <div class="card-value present">
+            @ViewBag.TodayStatus
+        </div>
+        <p class="card-sub">
+            Login Time : @ViewBag.LoginTime
+        </p>
+    </div>
+
+
+    <div class="card summary-card">
+        <h3>Monthly Summary</h3>
+        <div class="summary-grid">
+            <div>
+                <span class="number">@ViewBag.PresentDays</span>
+                <p>Present</p>
+            </div>
+            <div>
+                <span class="number absent">@ViewBag.AbsentDays</span>
+                <p>Absent</p>
+            </div>
+            <div>
+                <span class="number leave">@ViewBag.LeavesTaken</span>
+                <p>Leaves</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card leave-card">
+        <h3>Leave Balance</h3>
+        <div class="leave-grid">
+            <div>
+                <span class="leave-number">@ViewBag.PL</span>
+                <p>PL</p>
+            </div>
+            <div>
+                <span class="leave-number">@ViewBag.CL</span>
+                <p>CL</p>
+            </div>
+            <div>
+                <span class="leave-number">@ViewBag.RH</span>
+                <p>RH</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card salary-card">
+
+        <h3>Salary Overview</h3>
+        <div class="salary-amount">
+            ₹@ViewBag.Salary
+        </div>
+        <p class="salary-label">
+            Last Salary
+        </p>
+    </div>
+
+</div>
+
+<div class="employee-grid">
+
+    <div class="card notification-card">
+        <h3>Recent Notifications</h3>
+        <ul class="notification-list">
+            @if (ViewBag.RecentNotifications != null && ViewBag.RecentNotifications.Count > 0)
+            {
+                foreach (var notif in ViewBag.RecentNotifications)
+                {
+                    <li>@notif</li>
+                }
+            }
+            else
+            {
+                <li>No notifications available</li>
+            }
+        </ul>
+    </div>
+
+    <div class="card quick-card">
+
+        <h3>Quick Actions</h3>
+        <button class="btn-action"
+                onclick="location.href='@Url.Action("ApplyLeave", "Employee")'">
+            Apply Leave
+        </button>
+        <button class="btn-action"
+                onclick="location.href='@Url.Action("Profile", "Employee")'">
+            View Profile
+        </button>
+        <button class="btn-action"
+                onclick="location.href='@Url.Action("Payslip", "Employee")'">
+            Download Payslip
+        </button>
+
+    </div>
+
+
+</div>

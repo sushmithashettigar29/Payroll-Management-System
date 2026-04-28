@@ -1,0 +1,45 @@
+﻿@model List<Payroll_Management.Models.Salary>
+
+@{
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+    ViewBag.Title = "Payslips";
+}
+
+<div class="payslip-container">
+
+    @foreach (var item in Model)
+    {
+        var monthName = System.Globalization.CultureInfo.CurrentCulture
+                        .DateTimeFormat.GetMonthName(item.Month);
+
+        <div class="payslip-card">
+            <div class="payslip-info">
+                <h4>@monthName @item.Year</h4>
+                @if (item.SalaryId != 0)
+                {
+                    <p>Net Salary: <strong>₹@item.NetSalary</strong></p>
+                    <span class="status generated">Generated</span>
+                }
+                else
+                {
+                    <p>Net Salary: <strong>Pending</strong></p>
+                    <span class="status pending">Not Generated</span>
+                }
+            </div>
+
+            @if (item.SalaryId != 0)
+            {
+                <a href="@Url.Action("DownloadPayslip", "Employee", new { id = item.SalaryId })"
+                   class="btn-download">
+                    Download PDF
+                </a>
+            }
+            else
+            {
+                <button class="btn-download disabled">
+                    Unavailable
+                </button>
+            }
+        </div>
+    }
+</div>

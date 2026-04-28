@@ -1,0 +1,71 @@
+﻿@{
+    Layout = "~/Views/Shared/_HRLayout.cshtml";
+    ViewBag.Title = "Employee List";
+}
+@model List<Payroll_Management.Models.Employee>
+<div class="page-header">
+    <h3>Employee List</h3>
+
+    <div class="header-actions">
+        <input type="text" placeholder="Search employee..." />
+        <select>
+            <option>All Departments</option>
+            <option>IT</option>
+            <option>HR</option>
+            <option>Finance</option>
+        </select>
+
+        <a href="/HR/AddEmployee" class="btn-add">
+            + Add Employee
+        </a>
+
+        <form action="/HR/UploadExcel" method="post" enctype="multipart/form-data" style="display:inline;">
+            <input type="file" name="file" required />
+            <button type="submit" class="btn-add">Upload Excel</button>
+        </form>
+    </div>
+</div>
+
+<div class="table-card">
+
+    <table class="employee-table">
+        <thead>
+            <tr>
+                <th>Emp ID</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Salary</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var emp in Model)
+            {
+                <tr>
+                    <td>@emp.EmployeeId</td>
+                    <td>@emp.FullName</td>
+                    <td>@emp.Designation</td>
+                    <td>₹@emp.BasicSalary</td>
+
+                    <td>
+                        @if (emp.IsActive)
+                        {
+                            <span class="badges active">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badges inactive">Inactive</span>
+                        }
+                    </td>
+
+                    <td>
+                        <button class="btn-view">View</button>
+                        <button class="btn-edit">Edit</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

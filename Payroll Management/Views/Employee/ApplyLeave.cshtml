@@ -1,0 +1,50 @@
+﻿@{
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+    ViewBag.Title = "Apply Leave";
+}
+
+<div class="leave-wrapper">
+
+    <div class="leave-card">
+
+        <form method="post" action="/Employee/ApplyLeave">
+            <div class="form-group">
+                <label>Leave Type</label>
+                <select name="LeaveType">
+                    <option value="PL">PL - Privilege Leave</option>
+                    <option value="CL">CL - Casual Leave</option>
+                    <option value="RH">RH - Restricted Holiday</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" name="FromDate" required />
+                </div>
+
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" name="ToDate" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" placeholder="Leave subject/title" name="Subject" required/>
+            </div>
+
+            <div class="form-group">
+                <label>Reason</label>
+                <textarea rows="4" placeholder="Enter detailed reason" name="Reason"></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Submit Leave Request
+            </button>
+
+        </form>
+        <p style="color:green">@ViewBag.Message</p>
+    </div>
+
+</div>

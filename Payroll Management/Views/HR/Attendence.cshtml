@@ -1,0 +1,37 @@
+﻿@model List<Payroll_Management.Models.Attendance>
+
+@{
+    Layout = "~/Views/Shared/_HRLayout.cshtml";
+    ViewBag.Title = "Attendance";
+}
+
+<div class="card">
+
+    <h2>Employee Attendance</h2>
+
+    <table class="hr-table">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Login Time</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.EmployeeId</td>
+                    <td>@item.FullName</td>
+                    <td>@item.Department</td>
+                    <td>@item.LoginDate.ToString("dd MMM yyyy")</td>
+                    <td>@item.LoginTime.ToString("hh:mm tt")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

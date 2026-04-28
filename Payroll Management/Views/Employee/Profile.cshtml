@@ -1,0 +1,102 @@
+﻿@model Payroll_Management.Models.Employee
+@{
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+    ViewBag.Title = "Profile";
+}
+
+<div class="profile-grid">
+    <div class="profile-card">
+        <h4>Personal Details</h4>
+        <div class="profile-row">
+            <span>Employee ID</span>
+            <strong>@Model.EmployeeId</strong>
+        </div>
+        <div class="profile-row">
+            <span>Name</span>
+            <strong>@Model.FullName</strong>
+        </div>
+        <div class="profile-row">
+            <span>Address</span>
+            <strong>@Model.CurrentAddress</strong>
+        </div>
+        <div class="profile-row">
+            <span>Contact</span>
+            <strong>@Model.PersonalPhone</strong>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <h4>Job Details</h4>
+        @*<div class="profile-row">
+                <span>Department</span>
+                <strong>@Model.de</strong>
+            </div>*@
+        <div class="profile-row">
+            <span>Designation</span>
+            <strong>@Model.Designation</strong>
+        </div>
+        <div class="profile-row">
+            <span>Date of Joining</span>
+            <strong>@(Model.DOJ?.ToString("dd MMM yyyy") ?? "--")</strong>
+        </div>
+        <div class="profile-row">
+            <span>Employment Type</span>
+            <strong>Full Time</strong>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <h4>Additional Details</h4>
+
+        <div class="profile-row">
+            <span>Father Name</span>
+            <strong>@Model.FatherName</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Mother Name</span>
+            <strong>@Model.MotherName</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Email</span>
+            <strong>@Model.Email</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>PAN</span>
+            <strong>@Model.PAN</strong>
+        </div>
+
+        <div class="profile-row">
+            <span>Blood Group</span>
+            <strong>@Model.BloodGroup</strong>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <h4>Salary Structure</h4>
+        <div class="profile-row">
+            <span>Monthly Salary</span>
+            <strong>₹@Model.BasicSalary</strong>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <h4>Bank Details</h4>
+        <div class="profile-row">
+            <span>Bank Name</span>
+            <strong>@Model.BankName</strong>
+        </div>
+        <div class="profile-row">
+            <span>Account Number</span>
+            <strong>@Model.AccountNumber</strong>
+        </div>
+        <div class="profile-row">
+            <span>IFSC Code</span>
+            <strong>@Model.IFSCCode</strong>
+        </div>
+    </div>
+
+
+</div>

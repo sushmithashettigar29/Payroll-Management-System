@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>HR Panel - Payroll Management</title>
+    @Styles.Render("~/Content/css")
+</head>
+<body>
+    <div class="hr-app">
+        <aside class="hr-sidebar">
+            <div class="logo">
+                Payroll Management
+            </div>
+
+            <nav class="menu">
+                <a href="/HR/Dashboard" class="active">Dashboard</a>
+                <a href="/HR/AddEmployee">Add Employee</a>
+                <a href="/HR/EmployeeList">Employees</a>
+                <a href="/HR/Attendence">Attendence</a>
+                <a href="/HR/LeaveApproval">Leave Approval</a>
+                <a href="/Account/Logout" class="logout">Logout</a>
+            </nav>
+        </aside>
+
+        <main class="hr-main">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h2>@ViewBag.Title</h2>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="notification" onclick="toggleNotificationsHR()">
+                        🔔
+                        <span class="badge">
+                            @(ViewBag.NotificationCount != null ? ViewBag.NotificationCount : 0)
+                        </span>
+                    </div>
+
+                    <div id="notifBoxHR" class="notif-box" style="display:none;">
+                        Loading...
+                    </div>
+                    <div class="user-info">
+                        @{
+                            string fullName = Session["FullName"] != null ? Session["FullName"].ToString() : "";
+                            string initials = "";
+
+                            if (!string.IsNullOrEmpty(fullName))
+                            {
+                                var parts = fullName.Split(' ');
+
+                                if (parts.Length >= 2)
+                                {
+                                    initials = parts[0][0].ToString().ToUpper() + parts[1][0].ToString().ToUpper();
+                                }
+                                else
+                                {
+                                    initials = fullName.Substring(0, 1).ToUpper();
+                                }
+                            }
+                        }
+
+                        <div class="user-info">
+                            <span class="user-name">@fullName</span>
+                            <div class="avatar">@initials</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-content">
+                @RenderBody()
+            </div>
+        </main>
+
+    </div>
+    <script>
+        function toggleNotificationsHR() {
+            var box = document.getElementById("notifBoxHR");
+
+            if (box.style.display === "none") {
+                fetch('/HR/GetNotifications')
+                    .then(res => res.text())
+                    .then(data => {
+                        box.innerHTML = data;
+                        box.style.display = "block";
+                    });
+            } else {
+                box.style.display = "none";
+            }
+        }
+
+        function markRead(id) {
+            fetch('/HR/MarkAsRead?id=' + id, {
+                method: 'POST'
+            }).then(() => {
+                location.reload();
+            });
+        }
+
+        function markAllRead() {
+            fetch('/HR/MarkAllAsRead', {
+                method: 'POST'
+            }).then(() => {
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>

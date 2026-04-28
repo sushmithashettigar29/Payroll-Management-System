@@ -1,0 +1,27 @@
+﻿@model List<Payroll_Management.Models.Notification>
+
+<div class="notification-dropdown">
+
+    <button onclick="markAllRead()" style="margin-bottom:10px;">
+        Mark All as Read
+    </button>
+
+    @if (Model.Count == 0)
+    {
+        <p>No notifications</p>
+    }
+    else
+    {
+        foreach (var n in Model)
+        {
+            <div class="notif-item">
+                <p>@n.Message</p>
+                <small>@n.CreatedDate.ToString("dd MMM hh:mm tt")</small>
+
+                <button onclick="markRead(@n.NotificationId)">
+                    ✔
+                </button>
+            </div>
+        }
+    }
+</div>

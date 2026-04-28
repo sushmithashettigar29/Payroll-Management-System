@@ -1,0 +1,17 @@
+﻿:root {
+    --green: #004F2D;
+    --navy: #003049;
+    --red: #D62828;
+    --orange: #FB6C13;
+    --yellow: #F9C80E;
+    --cream: #F4EBB8;
+    --bg: #f5f7fb;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI",sans-serif;
+}

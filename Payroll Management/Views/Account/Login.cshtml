@@ -1,0 +1,31 @@
+﻿@{
+    Layout = null;
+}
+
+@Styles.Render("~/Content/css")
+
+<div class="auth-body">
+    <div class="auth-wrapper">
+
+        <span class="shape shape-left"></span>
+        <span class="shape shape-right"></span>
+
+        <div class="auth-card">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Login to Payroll Management System</p>
+
+            <form method="post">
+                <label>Employee ID</label>
+                <input type="text" placeholder="Enter your Employee ID" name="employeeId" required />
+
+                <label>Password</label>
+                <input type="password" placeholder="Enter your password" name="password" required />
+
+                <button type="submit" class="btn-login">Login</button>
+                <p style="color:red;">
+                    @ViewBag.Error
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
