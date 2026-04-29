@@ -37,7 +37,9 @@
         </div>
         <div class="profile-row">
             <span>Date of Joining</span>
-            <strong>@(Model.DOJ?.ToString("dd MMM yyyy") ?? "--")</strong>
+            <strong>
+                @(Model.DOJ.HasValue ? Model.DOJ.Value.ToString("dd MMM yyyy"): "--")
+            </strong>
         </div>
         <div class="profile-row">
             <span>Employment Type</span>

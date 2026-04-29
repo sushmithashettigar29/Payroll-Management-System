@@ -1,0 +1,23 @@
+﻿@{
+    Layout = "~/Views/Shared/_HRLayout.cshtml";
+    ViewBag.Title = "Add Public Holidays";
+}
+<div class="container mt-4">
+    <h2>Upload Public Holidays</h2>
+
+    <form action="/HR/AddPublicHolidays" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Select Excel File</label>
+            <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required />
+        </div>
+
+        <button type="submit" class="btn btn-success mt-2">Upload</button>
+     </form>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="alert alert-info mt-3">
+                @ViewBag.Message
+            </div>
+        }
+</div>

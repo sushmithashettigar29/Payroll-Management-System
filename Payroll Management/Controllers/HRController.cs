@@ -3,13 +3,29 @@ using Payroll_Management.Helpers;
 using Payroll_Management.Models;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
+using System.EnterpriseServices.Internal;
 using System.Web;
 using System.Web.Mvc;
-using System.Text;
+
 
 public class HRController : Controller
 {
+    public HRController()
+    {
+        using (SqlConnection conn = DbHelper.GetConnection())
+        {
+            conn.Open();
+            // ================= NOTIFICATION COUNT =================
+            string notifQuery = @"SELECT COUNT(*) FROM Notifications WHERE IsRead=0 AND Role='HR'";
+
+            SqlCommand notifCmd = new SqlCommand(notifQuery, conn);
+            ViewBag.NotificationCount = (int)notifCmd.ExecuteScalar();
+            conn.Close();
+        }
+    }
     public ActionResult Dashboard()
     {
         if (Session["Role"] == null || Session["Role"].ToString() != "HR")
@@ -85,20 +101,14 @@ public class HRController : Controller
             ViewBag.PendingLeaveList = pendingLeaves;
 
 
-            // ================= NOTIFICATION COUNT =================
-            string notifQuery = @"SELECT COUNT(*) FROM Notifications WHERE IsRead=0 AND Role='HR'";
-
-            SqlCommand notifCmd = new SqlCommand(notifQuery, conn);
-            ViewBag.NotificationCount = (int)notifCmd.ExecuteScalar();
-
             // ================= HR RECENT NOTIFICATIONS (WITH NAME) =================
             List<string> hrNotifications = new List<string>();
 
             string notifQuerys = @"
-SELECT TOP 5 E.FullName, N.Message
-FROM Notifications N
-INNER JOIN Employees E ON N.EmployeeId = E.EmployeeId
-ORDER BY N.CreatedDate DESC";
+                SELECT TOP 5 E.FullName, N.Message
+                FROM Notifications N
+                INNER JOIN Employees E ON N.EmployeeId = E.EmployeeId
+                ORDER BY N.CreatedDate DESC";
 
             SqlCommand notifCmds = new SqlCommand(notifQuerys, conn);
 
@@ -115,6 +125,33 @@ ORDER BY N.CreatedDate DESC";
             readers.Close();
 
             ViewBag.HRNotifications = hrNotifications;
+
+            // ================= UPCOMING PUBLIC HOLIDAYS =================
+            List < Holiday > holidays = new List<Holiday>();
+
+            string holidayQuery = @"
+                    SELECT HolidayDate, HolidayName
+                    FROM PublicHolidays
+                    WHERE HolidayDate >= CAST(GETDATE() AS DATE)
+                    ORDER BY HolidayDate ASC";
+
+            SqlCommand holidayCmd = new SqlCommand(holidayQuery, conn);
+
+            SqlDataReader holidayReader = holidayCmd.ExecuteReader();
+
+            while (holidayReader.Read())
+            {
+                Holiday h = new Holiday();
+
+                h.HolidayDate = (DateTime)holidayReader["HolidayDate"];
+                h.HolidayName = holidayReader["HolidayName"].ToString();
+
+                holidays.Add(h);
+            }
+
+            holidayReader.Close();
+
+            ViewBag.PublicHolidays = holidays;
         }
 
         return View();
@@ -239,6 +276,156 @@ SELECT SCOPE_IDENTITY();
         return View();
     }
 
+    [HttpPost]
+    public ActionResult EmployeeUploadExcel(HttpPostedFileBase file)
+    {
+        if (file == null || file.ContentLength == 0)
+        {
+            ViewBag.Message = "Please upload a valid Excel file.";
+            return View("AddEmployee");
+        }
+
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
+        using (SqlConnection conn = DbHelper.GetConnection())
+        {
+            conn.Open();
+
+            using (var stream = file.InputStream)
+            using (var reader = ExcelReaderFactory.CreateReader(stream))
+            {
+                var result = reader.AsDataSet();
+                var table = result.Tables[0];
+
+                for (int i = 1; i < table.Rows.Count; i++) // skip header
+                {
+                    DataRow row = table.Rows[i];
+
+                    // 🔥 SAFE parsing helpers
+                    DateTime? ParseDate(object val)
+                    {
+                        DateTime dt;
+                        return DateTime.TryParse(val?.ToString(), out dt) ? dt : (DateTime?)null;
+                    }
+
+                    decimal ParseDecimal(object val)
+                    {
+                        decimal d;
+                        return decimal.TryParse(val?.ToString(), out d) ? d : 0;
+                    }
+
+                    int ParseInt(object val)
+                    {
+                        int x;
+                        return int.TryParse(val?.ToString(), out x) ? x : 0;
+                    }
+
+                    bool ParseBool(object val)
+                    {
+                        return val != null && (val.ToString() == "1" || val.ToString().ToLower() == "true");
+                    }
+
+                    string query = @"INSERT INTO Employees
+                    (
+                        Salutation, FirstName, MiddleName, LastName, FullName,
+                        FatherName, MotherName,
+                        Email, PersonalPhone, ResidencePhone, EmergencyContact,
+                        CurrentAddress, PermanentAddress,
+                        DOB, Age, MaritalStatus, BloodGroup,
+                        SpouseName, SpouseDOB, MarriageDate,
+                        ChildrenDetails, ChildrenDOB,
+                        Department, Designation, DOJ, DOL, IsActive,
+                        BasicSalary, Allowances, PF, TDS,
+                        BankName, BankBranch, AccountNumber, IFSCCode,
+                        PAN, UANNumber
+                    )
+                    VALUES
+                    (
+                        @Salutation, @FirstName, @MiddleName, @LastName, @FullName,
+                        @FatherName, @MotherName,
+                        @Email, @PersonalPhone, @ResidencePhone, @EmergencyContact,
+                        @CurrentAddress, @PermanentAddress,
+                        @DOB, @Age, @MaritalStatus, @BloodGroup,
+                        @SpouseName, @SpouseDOB, @MarriageDate,
+                        @ChildrenDetails, @ChildrenDOB,
+                        @Department, @Designation, @DOJ, @DOL, @IsActive,
+                        @BasicSalary, @Allowances, @PF, @TDS,
+                        @BankName, @BankBranch, @AccountNumber, @IFSCCode,
+                        @PAN, @UANNumber
+                    );
+
+                    SELECT SCOPE_IDENTITY();";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+
+                    // Map columns (index-based)
+                    cmd.Parameters.AddWithValue("@Salutation", row[0] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@FirstName", row[1] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@MiddleName", row[2] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@LastName", row[3] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@FullName", row[4] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@FatherName", row[5] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@MotherName", row[6] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@Email", row[7] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@PersonalPhone", row[8] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@ResidencePhone", row[9] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@EmergencyContact", row[10] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@CurrentAddress", row[11] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@PermanentAddress", row[12] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@DOB", (object)ParseDate(row[13]) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Age", ParseInt(row[14]));
+                    cmd.Parameters.AddWithValue("@MaritalStatus", row[15] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@BloodGroup", row[16] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@SpouseName", row[17] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@SpouseDOB", (object)ParseDate(row[18]) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@MarriageDate", (object)ParseDate(row[19]) ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@ChildrenDetails", row[20] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@ChildrenDOB", row[21] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@Department", row[22] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Designation", row[23] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@DOJ", (object)ParseDate(row[24]) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@DOL", (object)ParseDate(row[25]) ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@IsActive", ParseBool(row[26]));
+
+                    cmd.Parameters.AddWithValue("@BasicSalary", ParseDecimal(row[27]));
+                    cmd.Parameters.AddWithValue("@Allowances", ParseDecimal(row[28]));
+                    cmd.Parameters.AddWithValue("@PF", ParseDecimal(row[29]));
+                    cmd.Parameters.AddWithValue("@TDS", ParseDecimal(row[30]));
+
+                    cmd.Parameters.AddWithValue("@BankName", row[31] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@BankBranch", row[32] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@AccountNumber", row[33] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@IFSCCode", row[34] ?? DBNull.Value);
+
+                    cmd.Parameters.AddWithValue("@PAN", row[35] ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@UANNumber", row[36] ?? DBNull.Value);
+
+                    int newEmpId = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    // 🔥 Create User
+                    string password = (row[1]?.ToString() ?? "user").ToLower() + "123";
+
+                    string userQuery = @"INSERT INTO Users (EmployeeId, Password, Role)
+                                     VALUES (@empId, @pass, 'Employee')";
+
+                    SqlCommand userCmd = new SqlCommand(userQuery, conn);
+                    userCmd.Parameters.AddWithValue("@empId", newEmpId);
+                    userCmd.Parameters.AddWithValue("@pass", password);
+                    userCmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        ViewBag.Message = "Bulk employee upload successful!";
+        return View("EmployeeList");
+    }
     public ActionResult EmployeeList()
     {
         List<Employee> employees = new List<Employee>();
@@ -247,7 +434,7 @@ SELECT SCOPE_IDENTITY();
         {
             conn.Open();
 
-            string query = "SELECT EmployeeId, FullName, Designation, BasicSalary, IsActive FROM Employees";
+            string query = "SELECT EmployeeId, FullName, Designation, Department, BasicSalary, IsActive FROM Employees";
 
             SqlCommand cmd = new SqlCommand(query, conn);
             SqlDataReader reader = cmd.ExecuteReader();
@@ -264,7 +451,7 @@ SELECT SCOPE_IDENTITY();
                 // Strings
                 emp.FullName = reader["FullName"]?.ToString() ?? "";
                 emp.Designation = reader["Designation"]?.ToString() ?? "";
-
+                emp.Department = reader["Department"]?.ToString() ?? "";
                 // Salary (100% safe)
                 decimal salary;
                 decimal.TryParse(reader["BasicSalary"]?.ToString(), out salary);
@@ -318,6 +505,84 @@ SELECT SCOPE_IDENTITY();
 
         return View(leaves);
     }
+
+    public ActionResult AddPublicHolidays()
+    {
+        return View();
+    }
+
+    
+
+    [HttpPost]
+    public ActionResult AddPublicHolidays(HttpPostedFileBase file)
+    {
+        if (file == null || file.ContentLength == 0)
+        {
+            ViewBag.Message = "Please upload a valid Excel file.";
+            return View();
+        }
+
+        var holidays = new List<Holiday>();
+
+        // Required for ExcelDataReader (for older .NET)
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
+        using (var stream = file.InputStream)
+        using (var reader = ExcelReaderFactory.CreateReader(stream))
+        {
+            var result = reader.AsDataSet();
+            DataTable table = result.Tables[0]; // First sheet
+
+            for (int i = 1; i < table.Rows.Count; i++) // Skip header
+            {
+                DateTime holidayDate;
+                string holidayName = table.Rows[i][1]?.ToString();
+
+                if (DateTime.TryParse(table.Rows[i][0]?.ToString(), out holidayDate))
+                {
+                    holidays.Add(new Holiday
+                    {
+                        HolidayDate = holidayDate,
+                        HolidayName = holidayName
+                    });
+                }
+            }
+        }
+        using (SqlConnection conn = DbHelper.GetConnection())
+        {
+            conn.Open();
+
+            foreach (var holiday in holidays)
+            {
+                string checkQuery = @"SELECT COUNT(*) FROM PublicHolidays WHERE HolidayDate = @Date";
+
+                using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
+                {
+                    checkCmd.Parameters.Add("@Date", SqlDbType.Date).Value = holiday.HolidayDate;
+
+                    int exists = (int)checkCmd.ExecuteScalar();
+
+                    if (exists == 0)
+                    {
+                        string insertQuery = @"INSERT INTO PublicHolidays (HolidayDate, HolidayName)
+                                               VALUES (@Date, @Name)";
+
+                        using (SqlCommand cmd = new SqlCommand(insertQuery, conn))
+                        {
+                            cmd.Parameters.Add("@Date", SqlDbType.Date).Value = holiday.HolidayDate;
+                            cmd.Parameters.Add("@Name", SqlDbType.NVarChar).Value = holiday.HolidayName;
+
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+        }
+
+        ViewBag.Message = "Public holidays uploaded successfully!";
+        return View();
+    }
+
 
     [HttpPost]
     public ActionResult ApproveLeave(int id)
@@ -619,5 +884,67 @@ ORDER BY CreatedDate DESC";
         }
 
         return new HttpStatusCodeResult(200);
+    }
+
+
+    public JsonResult GetEmployee(int id)
+    {
+        Employee emp = new Employee();
+
+        using (SqlConnection conn = DbHelper.GetConnection())
+        {
+            conn.Open();
+
+            string query = "SELECT * FROM Employees WHERE EmployeeId=@id";
+            SqlCommand cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@id", id);
+
+            SqlDataReader reader = cmd.ExecuteReader();
+
+            if (reader.Read())
+            {
+                emp.EmployeeId = (int)reader["EmployeeId"];
+                emp.FullName = reader["FullName"].ToString();
+                emp.Email = reader["Email"].ToString();
+                emp.Department = reader["Department"].ToString();
+                emp.Designation = reader["Designation"].ToString();
+                emp.BasicSalary = Convert.ToDecimal(reader["BasicSalary"]);
+                emp.IsActive = (bool)reader["IsActive"];
+            }
+        }
+
+        return Json(emp, JsonRequestBehavior.AllowGet);
+    }
+
+    [HttpPost]
+    public JsonResult UpdateEmployee(Employee emp)
+    {
+        using (SqlConnection conn = DbHelper.GetConnection())
+        {
+            conn.Open();
+
+            string query = @"UPDATE Employees SET
+                        FullName=@FullName,
+                        Email=@Email,
+                        Department=@Department,
+                        Designation=@Designation,
+                        BasicSalary=@BasicSalary,
+                        IsActive=@IsActive
+                        WHERE EmployeeId=@Id";
+
+            SqlCommand cmd = new SqlCommand(query, conn);
+
+            cmd.Parameters.AddWithValue("@FullName", emp.FullName);
+            cmd.Parameters.AddWithValue("@Email", emp.Email);
+            cmd.Parameters.AddWithValue("@Department", emp.Department);
+            cmd.Parameters.AddWithValue("@Designation", emp.Designation);
+            cmd.Parameters.AddWithValue("@BasicSalary", emp.BasicSalary);
+            cmd.Parameters.AddWithValue("@IsActive", emp.IsActive);
+            cmd.Parameters.AddWithValue("@Id", emp.EmployeeId);
+
+            cmd.ExecuteNonQuery();
+        }
+
+        return Json(new { success = true });
     }
 }

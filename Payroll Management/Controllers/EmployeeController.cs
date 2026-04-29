@@ -9,6 +9,34 @@ using iTextSharp.text.pdf;
 using System.IO;
 public class EmployeeController : Controller
 {
+    protected override void OnActionExecuting(ActionExecutingContext filterContext)
+    {
+        // 🔒 Session check
+        if (Session["EmployeeId"] == null)
+        {
+            filterContext.Result = RedirectToAction("Login", "Account");
+            return;
+        }
+
+        int employeeId = Convert.ToInt32(Session["EmployeeId"]);
+
+        using (SqlConnection conn = DbHelper.GetConnection())
+        {
+            conn.Open();
+
+            string notifQuery = @"SELECT COUNT(*) FROM Notifications 
+                                 WHERE EmployeeId=@id 
+                                 AND Role='Employee' 
+                                 AND IsRead=0";
+
+            SqlCommand notifCmd = new SqlCommand(notifQuery, conn);
+            notifCmd.Parameters.AddWithValue("@id", employeeId);
+
+            ViewBag.NotificationCount = (int)notifCmd.ExecuteScalar();
+        }
+
+        base.OnActionExecuting(filterContext);
+    }
     public ActionResult Dashboard()
     {
         if (Session["EmployeeId"] == null)
@@ -120,7 +148,7 @@ public class EmployeeController : Controller
 
             string leaveQuery = @"SELECT FromDate, ToDate 
                              FROM Leaves
-                             WHERE EmployeeId=@id
+                             WHERE EmployeeId=@id AND STATUS='Approved'
                              AND MONTH(FromDate)=MONTH(GETDATE())
                              AND YEAR(FromDate)=YEAR(GETDATE())";
 
@@ -150,9 +178,52 @@ public class EmployeeController : Controller
 
             // ================= FIXED ABSENT LOGIC =================
 
-            int todayDate = DateTime.Now.Day;
+            int year = DateTime.Now.Year;
+            int month = DateTime.Now.Month;
 
-            int absentDays = todayDate - (presentDays + totalLeaveDays);
+            // PRESENT DAYS
+            string DOJQuery = @"SELECT DOJ
+                    FROM Employees
+                    WHERE EmployeeId = @EmployeeId";
+
+            SqlCommand dojCmd = new SqlCommand(DOJQuery, conn);
+            dojCmd.Parameters.AddWithValue("@EmployeeId", employeeId);
+
+            object result = dojCmd.ExecuteScalar();
+
+            DateTime doj;
+
+            if (result != null && result != DBNull.Value)
+            {
+                doj = Convert.ToDateTime(result);
+            }
+            else
+            {
+                // handle missing DOJ (set default or throw error)
+                doj = DateTime.MinValue;
+            }
+
+            DateTime todayDate = DateTime.Now.Date;
+
+            int workingDays = 0;
+
+            // Start from DOJ, not from 1st of month
+            DateTime startDate = doj > new DateTime(year, month, 1)
+                ? doj
+                : new DateTime(year, month, 1);
+
+            // Count working days from startDate to today
+            for (DateTime date = startDate; date <= todayDate; date = date.AddDays(1))
+            {
+                if (date.DayOfWeek != DayOfWeek.Saturday &&
+                    date.DayOfWeek != DayOfWeek.Sunday)
+                {
+                    workingDays++;
+                }
+            }
+
+            // Calculate absent days
+            int absentDays = workingDays - (presentDays + totalLeaveDays);
 
             if (absentDays < 0)
                 absentDays = 0;
@@ -191,13 +262,13 @@ public class EmployeeController : Controller
             int totalCL = 8;
             int totalRH = 3;
 
-            ViewBag.PL = totalPL - (int)new SqlCommand("SELECT COUNT(*) FROM Leaves WHERE EmployeeId=@id AND LeaveType='PL'", conn)
+            ViewBag.PL = totalPL - (int)new SqlCommand("SELECT COUNT(*) FROM Leaves WHERE EmployeeId=@id AND STATUS='Approved' AND LeaveType='PL'", conn)
             { Parameters = { new SqlParameter("@id", employeeId) } }.ExecuteScalar();
 
-            ViewBag.CL = totalCL - (int)new SqlCommand("SELECT COUNT(*) FROM Leaves WHERE EmployeeId=@id AND LeaveType='CL'", conn)
+            ViewBag.CL = totalCL - (int)new SqlCommand("SELECT COUNT(*) FROM Leaves WHERE EmployeeId=@id AND STATUS='Approved' AND LeaveType='CL'", conn)
             { Parameters = { new SqlParameter("@id", employeeId) } }.ExecuteScalar();
 
-            ViewBag.RH = totalRH - (int)new SqlCommand("SELECT COUNT(*) FROM Leaves WHERE EmployeeId=@id AND LeaveType='RH'", conn)
+            ViewBag.RH = totalRH - (int)new SqlCommand("SELECT COUNT(*) FROM Leaves WHERE EmployeeId=@id AND STATUS='Approved' AND LeaveType='RH'", conn)
             { Parameters = { new SqlParameter("@id", employeeId) } }.ExecuteScalar();
 
             /* -------------------------
@@ -212,15 +283,6 @@ public class EmployeeController : Controller
             salaryCmd.Parameters.AddWithValue("@id", employeeId);
 
             ViewBag.Salary = Convert.ToDecimal(salaryCmd.ExecuteScalar());
-
-            string notifQuery = @"SELECT COUNT(*) FROM Notifications 
-                     WHERE EmployeeId=@id AND Role='Employee' AND IsRead=0";
-
-            SqlCommand notifCmd = new SqlCommand(notifQuery, conn);
-            notifCmd.Parameters.AddWithValue("@id", employeeId);
-
-            ViewBag.NotificationCount = (int)notifCmd.ExecuteScalar();
-
 
 
             // ================= RECENT NOTIFICATIONS =================
@@ -244,6 +306,33 @@ public class EmployeeController : Controller
             notifReader.Close();
 
             ViewBag.RecentNotifications = notifications;
+
+            // ================= UPCOMING PUBLIC HOLIDAYS =================
+            List<Holiday> holidays = new List<Holiday>();
+
+            string holidayQuery = @"
+                    SELECT HolidayDate, HolidayName
+                    FROM PublicHolidays
+                    WHERE HolidayDate >= CAST(GETDATE() AS DATE)
+                    ORDER BY HolidayDate ASC";
+
+            SqlCommand holidayCmd = new SqlCommand(holidayQuery, conn);
+
+            SqlDataReader holidayReader = holidayCmd.ExecuteReader();
+
+            while (holidayReader.Read())
+            {
+                Holiday h = new Holiday();
+
+                h.HolidayDate = (DateTime)holidayReader["HolidayDate"];
+                h.HolidayName = holidayReader["HolidayName"].ToString();
+
+                holidays.Add(h);
+            }
+
+            holidayReader.Close();
+
+            ViewBag.PublicHolidays = holidays;
         }
 
         return View();
@@ -282,9 +371,9 @@ public class EmployeeController : Controller
                 emp.Designation = reader["Designation"]?.ToString();
 
                 // DATE SAFE
-                emp.DOJ = reader["DOJ"] != DBNull.Value
-                    ? Convert.ToDateTime(reader["DOJ"])
-                    : (DateTime?)null;
+                emp.DOJ = reader["DOJ"] == DBNull.Value
+                ? (DateTime?)null
+                : (DateTime)reader["DOJ"];
 
                 // SALARY SAFE
                 emp.BasicSalary = reader["BasicSalary"] != DBNull.Value
@@ -589,7 +678,7 @@ VALUES (@empId, 'New leave request submitted', 0, GETDATE(), 'HR')";
 
             string query = @"SELECT TOP 5 NotificationId, EmployeeId, Message, CreatedDate
 FROM Notifications
-WHERE EmployeeId = @id AND Role='Employee'
+WHERE EmployeeId = @id AND Role='Employee' AND IsRead = 0
 ORDER BY CreatedDate DESC";
 
             SqlCommand cmd = new SqlCommand(query, conn);
