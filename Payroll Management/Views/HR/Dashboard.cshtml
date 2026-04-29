@@ -91,3 +91,31 @@
         </button>
     </div>
 </div>
+
+<div class="hr-grid">
+    <div class="card leave-preview">
+        @if (ViewBag.PublicHolidays != null)
+        {
+            var holidays = ViewBag.PublicHolidays as List<Payroll_Management.Models.Holiday>;
+            <h3> Upcoming Public Holidays</h3>
+            <table class="hr-table">
+                <tr>
+                    <th>Date</th>
+                    <th>Holiday</th>
+                </tr>
+
+                @foreach (var h in holidays)
+                {
+                    <tr>
+                        <td>@h.HolidayDate.ToString("dd MMM yyyy")</td>
+                        <td>@h.HolidayName</td>
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <p>No upcoming holidays</p>
+        }
+    </div>
+</div>
